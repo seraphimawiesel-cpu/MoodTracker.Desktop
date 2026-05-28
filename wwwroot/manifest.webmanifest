@@ -1,0 +1,19 @@
+{
+  "name": "Трекер настроения БАР II",
+  "short_name": "БАР II",
+  "description": "Локальный дневник настроения, сна, энергии и ранних признаков эпизодов.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#eef7f1",
+  "theme_color": "#eef7f1",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

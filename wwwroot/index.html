@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eef7f1">
+    <meta name="description" content="Локальный PWA-дневник настроения для самонаблюдения при БАР II.">
+    <title>Трекер настроения БАР II</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Локальный дневник</p>
+        <h1>Трекер настроения БАР II</h1>
+      </div>
+      <div class="topbar__actions">
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Переключить тему" title="Тема">
+          <span aria-hidden="true">◐</span>
+        </button>
+        <button class="icon-button" id="installButton" type="button" hidden aria-label="Установить приложение" title="Установить">
+          <span aria-hidden="true">⬇</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="panel checkin-panel" aria-labelledby="checkinTitle">
+        <div class="panel__header">
+          <div>
+            <p class="eyebrow">Сегодняшняя запись</p>
+            <h2 id="checkinTitle">Ежедневный чек-ин</h2>
+          </div>
+          <p class="save-state" id="saveState" aria-live="polite">Готово</p>
+        </div>
+
+        <div class="notice" role="note">
+          Трекер помогает замечать паттерны и готовить наблюдения для специалиста. Он не ставит диагноз и не заменяет лечение.
+        </div>
+
+        <form id="entryForm" class="entry-form">
+          <label class="field field--compact">
+            <span>Дата</span>
+            <input id="date" name="date" type="date" required>
+          </label>
+
+          <div class="range-grid">
+            <label class="field range-field">
+              <span>Настроение <strong id="moodValue">0</strong></span>
+              <input id="mood" name="mood" type="range" min="-3" max="3" step="1" value="0">
+              <span class="range-legend">-3 депрессия · 0 ровно · +3 подъем</span>
+            </label>
+
+            <label class="field range-field">
+              <span>Энергия <strong id="energyValue">4</strong></span>
+              <input id="energy" name="energy" type="range" min="0" max="10" step="1" value="4">
+            </label>
+
+            <label class="field range-field">
+              <span>Тревога <strong id="anxietyValue">3</strong></span>
+              <input id="anxiety" name="anxiety" type="range" min="0" max="10" step="1" value="3">
+            </label>
+
+            <label class="field range-field">
+              <span>Раздражительность <strong id="irritabilityValue">3</strong></span>
+              <input id="irritability" name="irritability" type="range" min="0" max="10" step="1" value="3">
+            </label>
+          </div>
+
+          <div class="split-fields">
+            <label class="field">
+              <span>Сон, часов</span>
+              <input id="sleepHours" name="sleepHours" type="number" min="0" max="24" step="0.5" value="7">
+            </label>
+            <label class="field">
+              <span>Качество сна</span>
+              <select id="sleepQuality" name="sleepQuality">
+                <option value="низкое">Низкое</option>
+                <option value="среднее" selected>Среднее</option>
+                <option value="хорошее">Хорошее</option>
+              </select>
+            </label>
+          </div>
+
+          <fieldset class="choice-group">
+            <legend>Лекарства и рутина</legend>
+            <label><input id="medsTaken" name="medsTaken" type="checkbox"> Препараты приняты</label>
+            <label><input id="medsMissed" name="medsMissed" type="checkbox"> Был пропуск приема</label>
+            <label><input id="caffeine" name="caffeine" type="checkbox"> Кофеин заметно влиял</label>
+            <label><input id="alcohol" name="alcohol" type="checkbox"> Был алкоголь</label>
+            <label><input id="physicalActivity" name="physicalActivity" type="checkbox"> Была физическая активность</label>
+          </fieldset>
+
+          <fieldset class="choice-group">
+            <legend>Признаки гипомании</legend>
+            <label><input name="hypomaniaSigns" value="Меньше потребность во сне" type="checkbox"> Меньше потребность во сне</label>
+            <label><input name="hypomaniaSigns" value="Ускоренные мысли" type="checkbox"> Ускоренные мысли</label>
+            <label><input name="hypomaniaSigns" value="Больше активности" type="checkbox"> Больше активности</label>
+            <label><input name="hypomaniaSigns" value="Быстрая речь" type="checkbox"> Быстрая речь</label>
+            <label><input name="hypomaniaSigns" value="Импульсивность" type="checkbox"> Импульсивность</label>
+            <label><input name="hypomaniaSigns" value="Повышенная уверенность" type="checkbox"> Повышенная уверенность</label>
+          </fieldset>
+
+          <fieldset class="choice-group">
+            <legend>Признаки депрессии</legend>
+            <label><input name="depressionSigns" value="Снижение интереса" type="checkbox"> Снижение интереса</label>
+            <label><input name="depressionSigns" value="Безнадежность" type="checkbox"> Безнадежность</label>
+            <label><input name="depressionSigns" value="Трудно концентрироваться" type="checkbox"> Трудно концентрироваться</label>
+            <label><input name="depressionSigns" value="Замедленность или беспокойство" type="checkbox"> Замедленность или беспокойство</label>
+            <label><input name="depressionSigns" value="Слишком много или мало сна" type="checkbox"> Слишком много или мало сна</label>
+            <label><input name="depressionSigns" value="Мысли о смерти или самоповреждении" type="checkbox"> Мысли о смерти или самоповреждении</label>
+          </fieldset>
+
+          <fieldset class="choice-group" id="triggerGroup">
+            <legend>Триггеры</legend>
+          </fieldset>
+
+          <label class="field">
+            <span>Важные события дня</span>
+            <input id="notableEvents" name="notableEvents" type="text" placeholder="Например: конфликт, поездка, дедлайн">
+          </label>
+
+          <label class="field">
+            <span>Заметка</span>
+            <textarea id="notes" name="notes" rows="5" placeholder="Что стоит вспомнить врачу или себе через неделю?"></textarea>
+          </label>
+
+          <div class="crisis-notice" id="crisisNotice" hidden>
+            Если есть риск причинить себе вред или ощущение, что вы не в безопасности, обратитесь за срочной помощью: местные экстренные службы, кризисная линия или близкий человек рядом.
+          </div>
+
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Сохранить запись</button>
+            <button class="secondary-button" id="resetButton" type="button">Очистить день</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="side-stack">
+        <section class="panel summary-panel" aria-labelledby="summaryTitle">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">Обзор</p>
+              <h2 id="summaryTitle">Последние 30 дней</h2>
+            </div>
+            <div class="segmented" role="group" aria-label="Период графика">
+              <button id="weekView" type="button" class="is-active">7</button>
+              <button id="monthView" type="button">30</button>
+            </div>
+          </div>
+          <div class="stats-grid" id="statsGrid"></div>
+          <canvas id="moodChart" width="720" height="320" aria-label="График настроения, сна и энергии"></canvas>
+          <div class="chart-legend">
+            <span><i class="legend-dot legend-dot--mood"></i>Настроение</span>
+            <span><i class="legend-dot legend-dot--sleep"></i>Сон</span>
+            <span><i class="legend-dot legend-dot--energy"></i>Энергия</span>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="historyTitle">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">История</p>
+              <h2 id="historyTitle">Недавние записи</h2>
+            </div>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </section>
+
+        <section class="panel settings-panel" aria-labelledby="settingsTitle">
+          <details>
+            <summary>
+              <span>
+                <span class="eyebrow">Настройки</span>
+                <strong id="settingsTitle">Локальные параметры</strong>
+              </span>
+            </summary>
+            <form id="settingsForm" class="settings-form">
+              <label class="field">
+                <span>Названия препаратов</span>
+                <input id="medicationNames" name="medicationNames" type="text" placeholder="Ламотриджин, кветиапин">
+              </label>
+              <label class="field">
+                <span>Свои триггеры через запятую</span>
+                <input id="customTriggers" name="customTriggers" type="text" placeholder="Недосып, стресс, перелет">
+              </label>
+              <label class="field">
+                <span>Текст поддержки в кризисном уведомлении</span>
+                <textarea id="supportText" name="supportText" rows="3"></textarea>
+              </label>
+              <button class="secondary-button" type="submit">Сохранить настройки</button>
+            </form>
+          </details>
+        </section>
+      </aside>
+    </main>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
